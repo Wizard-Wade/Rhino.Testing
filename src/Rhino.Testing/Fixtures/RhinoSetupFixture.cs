@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace Rhino.Testing.Fixtures
 {
-    [SetUpFixture]
+    [SetUpFixture, Apartment(System.Threading.ApartmentState.STA)]
     public abstract class RhinoSetupFixture
     {
         protected static void LoadGHA(IEnumerable<string> ghaPaths)
@@ -18,13 +18,13 @@ namespace Rhino.Testing.Fixtures
 
         protected static Configs Configs => Configs.Current;
 
-        [OneTimeSetUp]
+        [OneTimeSetUp, Apartment(System.Threading.ApartmentState.STA)]
         public virtual void OneTimeSetup()
         {
             RhinoCore.Initialize();
         }
 
-        [OneTimeTearDown]
+        [OneTimeTearDown, Apartment(System.Threading.ApartmentState.STA)]
         public virtual void OneTimeTearDown()
         {
             RhinoCore.TearDown();

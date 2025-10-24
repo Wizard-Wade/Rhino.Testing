@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Collections.Generic;
 
 using NUnit.Framework;
 
@@ -23,14 +25,23 @@ namespace Rhino.Testing
 
             lock (s_coreLock)
             {
-                s_core = new Rhino.Runtime.InProcess.RhinoCore(args);
+                var windowStyle = Rhino.Runtime.InProcess.WindowStyle.NoWindow;
+                if (Configs.Current.WindowedRhino)
+                {
+                    //Verify apartment state before initialization
+                    var apartmentState = Thread.CurrentThread.GetApartmentState();
+                    TestContext.WriteLine($"Current thread apartment state: {apartmentState}");
+                    Assert.That(apartmentState, Is.EqualTo(ApartmentState.STA), "For windowed mode, thread must be static (STA). Add Apartment(ApartmentState.STA) to test SetupFixture");
+                    args = new List<string>(args) { "/nosplash", "/notemplate" }.ToArray();
+                    windowStyle = Rhino.Runtime.InProcess.WindowStyle.Hidden;
+                }
+                s_core = new Rhino.Runtime.InProcess.RhinoCore(args, windowStyle);
 
                 if (createDoc)
                 {
                     // set this view as active doc
                     // this specifically helps with rhinoscriptsyntax calls
                     // that use scriptcontext.doc
-                    Rhino.RhinoDoc.ActiveDoc = Rhino.RhinoDoc.CreateHeadless(string.Empty);
 
                     if (createView)
                     {

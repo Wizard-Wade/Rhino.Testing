@@ -8,6 +8,8 @@ namespace Rhino.Testing.Fixtures
     /// This attribute does not require you to inherit from the <see cref="RhinoTestFixture"/> class,
     /// nor do you need to create a class with a  <see cref="OneTimeSetUpAttribute"/> method.
     /// </summary>
+    
+    [Apartment(System.Threading.ApartmentState.STA)]
     public sealed class RhinoTestFixtureAttribute : TestFixtureAttribute, IDisposable
     {
         /// <summary>Default Constructor</summary>
